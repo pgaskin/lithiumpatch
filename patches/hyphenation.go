@@ -26,12 +26,25 @@ func init() {
 					}
 				`),
 				FixIndent("\n"+`
+					function applyRuHyph(on) {
+						if (!document.body) return;
+						var w = document.createTreeWalker(document.body, 4, null, false), n;
+						while ((n = w.nextNode())) {
+							if (on) {
+								n.nodeValue = n.nodeValue.replace(/([аеёиоуыэюяАЕЁИОУЫЭЮЯ])([бвгджзклмнпрстфхцчшщБВГДЖЗКЛМНПРСТФХЦЧШЩ][аеёиоуыэюяАЕЁИОУЫЭЮЯ])/g, '$1\u00AD$2');
+							} else {
+								n.nodeValue = n.nodeValue.replace(/\u00AD/g, '');
+							}
+						}
+					}
 					function setHyphenation(hyp) {
 						hyphenation = hyp;
+						applyRuHyph(hyp);
 						updateStyleElement();
 						reflowIfNecessary();
 					}
 				`),
+
 			),
 			ReplaceStringPrepend(
 				"\n"+`        styleElement.innerText = specificitySelector + ' * { ' + style + ' }';`,
